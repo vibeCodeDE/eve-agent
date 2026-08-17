@@ -1,15 +1,18 @@
 import { eveChannel } from "eve/channels/eve";
-import { localDev, placeholderAuth, vercelOidc } from "eve/channels/auth";
+import { localDev, placeholderAuth, vercelOidc, type AuthFn } from "eve/channels/auth";
+
+// Dev-only: stamp a team so Step 7's playbook resolver has something to read.
+// Remove before Step 9.
+const devTeam: AuthFn<Request> = () =>
+  process.env.NODE_ENV === "production"
+    ? null
+    : {
+        attributes: { team: "growth" },
+        authenticator: "dev-team",
+        principalId: "dev",
+        principalType: "user",
+      };
 
 export default eveChannel({
-  auth: [
-    // Lets the eve TUI and your Vercel deployments reach the deployed agent.
-    vercelOidc(),
-    // Open on localhost for `eve dev` and the REPL; ignored in production.
-    localDev(),
-    // This placeholder will not allow browser requests in production.
-    // Replace it with your app's auth provider, like Auth.js or Clerk,
-    // or use none() for a public demo.
-    placeholderAuth(),
-  ],
+  auth: [devTeam, vercelOidc(), localDev(), placeholderAuth()],
 });
