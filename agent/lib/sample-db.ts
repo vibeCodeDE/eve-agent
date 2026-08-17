@@ -23,6 +23,10 @@ async function db() {
 }
 
 export async function runReadOnlySql(sql: string) {
+  const trimmed = sql.trim().toUpperCase();
+  if (!trimmed.startsWith("SELECT") && !trimmed.startsWith("WITH")) {
+    throw new Error("only read-only SELECT/WITH statements are allowed");
+  }
   const database = await db();
   const [result] = database.exec(sql);
   if (!result) return { columns: [], rows: [] as unknown[][] };

@@ -27,7 +27,8 @@ export default defineTool({
       ].join("\n"),
     });
     const root = sandbox.resolvePath("analysis");
-    await sandbox.run({ command: `cd ${JSON.stringify(root)} && python plot.py` });
+    const r = await sandbox.run({ command: `cd ${JSON.stringify(root)} && python plot.py` });
+    if (r.exitCode !== 0) throw new Error(`sandbox command failed (exit ${r.exitCode}): ${r.stderr}`);
     return { chart: `${root}/chart.png` };
   },
 });
